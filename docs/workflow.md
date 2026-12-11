@@ -36,7 +36,8 @@ git config --get user.email
 3. 카드에 적힌 작업을 하고 카드별 검증을 실행한다. 담당 파일만 스테이징하고 검토한 뒤 본인 계정으로 커밋·푸시한다.
 
    ```sh
-   git add -- src/physics tests/physics
+   python tools/demo.py physics --out runs/physics-check
+   git add -- src/physics
    git diff --cached --check
    git diff --cached
    git commit -m "feat: simulate contact between the tracked box and virtual ball"
@@ -49,7 +50,7 @@ git config --get user.email
 ## 통합과 버전
 
 - 리뷰어는 카드의 완료 기준, 변경 범위, 실제 검증 결과, 커밋 작성자 귀속을 확인한다. 조장 본인의 PR은 다른 조원의 리뷰를 받는다.
-- 조장이 검증된 PR을 GitHub의 **Create a merge commit**으로 병합한다. 팀원 작업 브랜치를 보존하고, 병합 직후 `main`의 실행·문서·커밋 내역을 확인한다. 자동 병합은 사용하지 않는다.
+- 조장이 검증된 PR을 GitHub의 **Create a merge commit**으로 병합한다. 팀원 작업 브랜치를 보존하고, 병합 직후 `main`의 실행·문서·커밋 내역을 확인한다. 조장 미정이면 저장소 소유자가 이 역할을 맡는다. 네 모듈이 모두 있는 커밋은 CI가 통합 데모를 실행하고 영상과 미리보기를 보관한다.
 - 현재 비공개 저장소에서는 GitHub 계정 플랜상 브랜치 보호를 적용할 수 없어 팀이 PR 절차를 지킨다.
 - 조장이 정해지면 [team.json](../team.json)에 기록한다. 담당 작업이 끝난 팀원에게는 다음 이슈·카드·브랜치·경로를 등록한다. 그 등록을 최신 `main`에 병합하면 동일한 이름 입력으로 다음 작업을 찾을 수 있다.
 - 검증한 버전은 [CHANGELOG](../CHANGELOG.md)에 변경 내용과 확인 사항을 기록하고 머지 커밋을 기준으로 표시한다. 마감 후에는 팀의 온라인 변경을 중지한다. 현재 제출 기준은 [제출 안내](submission.md)를 따른다.

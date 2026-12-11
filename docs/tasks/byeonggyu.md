@@ -1,11 +1,16 @@
-# 김병규 · 충돌체 애니메이션과 강체 물리
+# 김병규 · 움직이는 상자가 공을 미는 규칙
 
-[이슈 #3](https://github.com/lol1gkif1-ux/gachon-oss-term-project/issues/3) · `task/byeonggyu-rigid-physics` · 주 파일 `src/physics/simulate.py`
+[이슈 #3](https://github.com/lol1gkif1-ux/gachon-oss-term-project/issues/3) · 브랜치 `task/byeonggyu-rigid-physics` · 담당 파일 `src/physics/simulate.py`
 
-**첫 커밋**은 카메라나 분할 모델 없이 [예제](../../examples/contract/README.md)의 상자 자세를 읽어 미터 단위 물리 월드에 배치하는 작업이다. 담당 경로는 `src/physics/`, `tests/physics/`다.
+**한 번에 끝낼 작업**은 상자가 오른쪽으로 움직여 바닥의 공에 닿으면 공을 앞으로 미는 것이다. 입력 포즈가 저장소에 준비되어 있어 바로 구현할 수 있다. [공통 실행 명세](../pipeline.md) · [예제 입력](../../examples/contract/README.md)
 
-1. [공통 명세](../pipeline.md)의 physics 명령을 구현한다. PyBullet DIRECT 또는 동등한 강체 엔진에 Z=0 지면, 실측 크기의 키네마틱 상자, 질량이 있는 가상 구를 만든다. 상자 중심·회전은 `T_world_from_object`에서, 공의 시작 상태는 장면 설정에서 읽는다. 외부 패키지 설치·버전과 재현 명령을 모듈에 남긴다. [Bullet / PyBullet](https://github.com/bulletphysics/bullet3)
-2. 고정 시간 간격으로 적분하고 각 영상 시각에서 공의 중심을 샘플링한다. 상자의 자세 사이를 보간하고 병진·각속도를 충돌 계산에 반영한다. 접촉 결과로 공이 얻은 속도는 다음 스텝에 이어진다. 상자 추적이 끊길 때는 충돌체를 잠시 제외하고 재등장 순간의 위치 도약이 충격량으로 전달되지 않는지 검사한다.
-3. `simulation.json`에 프레임별 공 위치, 유효 상태, 직전 영상 시각부터의 **공–상자** 접촉을 쓴다. 바닥 접촉은 이 플래그에 포함하지 않는다. 박찬우가 렌더에 쓸 장면 설정과 궤적을 함께 인계한다.
+1. `python -m src.physics.simulate --run RUN --scene SCENE`을 구현한다. RUN의 `sequence.json`, `motion.json`에서 프레임과 상자 중심을 읽는다. 상자는 축에 정렬된 직육면체다. 공의 초기 중심·반지름은 SCENE에서 읽고 바닥 위의 중심 높이는 반지름으로 고정한다.
+2. 각 시각에 상자의 오른쪽 면 x와 공의 왼쪽 가장자리 x를 비교한다. y 범위가 겹치고 전진하는 상자가 공에 닿거나 한 프레임 사이에 그 경계를 통과하면 `contact=true`로 기록하고 공 중심을 상자 오른쪽 면 x + 반지름으로 민다. 접촉이 없으면 직전 공 위치를 유지한다. `simulation.json`에 반지름과 각 프레임의 ID, 공 중심, 접촉 여부, 유효 상태를 쓴다. [출력 형식](../../examples/contract/simulation.json)
 
-**완료 기준**은 같은 초기 상태에서 상자의 경로만 바꾼 두 테스트다. 밀기에서는 접촉과 공의 수평 이동이 발생하고, 비껴가기에서는 접촉이 없고 정지한 공의 수평 이동이 허용 오차 안이어야 한다. 공의 중심 높이와 바닥 관통 오차, 반복 실행 오차, 누락 포즈 처리도 기록한다. 기준값·관측값·실행 명령을 PR에 남긴다. 예제의 손으로 정한 공 위치는 합성 테스트용이다.
+**완료 검사** — 새 경로 또는 빈 폴더를 지정해 실행한다. 기본 공(x=0.27 m)이 상자에 밀려 +X로 움직이고, 공의 초기 y만 0.7 m로 바꾼 대조에서는 접촉 없이 같은 x에 머물면 완료다.
+
+```sh
+python tools/demo.py physics --out runs/physics
+```
+
+담당 모듈을 본인 계정으로 커밋·푸시하고 `main` 대상 PR에 두 결과와 `Closes #3`을 적는다.

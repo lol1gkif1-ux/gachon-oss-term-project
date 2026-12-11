@@ -1,55 +1,30 @@
-# 한 영상에서 강체 접촉을 합성하는 방법
+# 4프레임 데모의 구현 범위
 
-첫 구현은 평평한 탁자에서 실측 상자 하나가 가상 공 하나를 미는 장면을 대상으로 한다. 출력은 상자의 위치·회전 시계열, 접촉에 반응하는 공의 궤적, 같은 시점의 합성 영상이다. 움직임 데이터는 프레임별 6자유도 강체 변환으로 저장해 모션캡처 트랙처럼 재생한다. 관절·변형체나 마커 없는 임의 객체까지 확장하려면 객체 포즈 추정기를 교체할 수 있다.
+고정 카메라에서 주황 상자 하나가 탁자 위를 +X 방향으로 민다. 가상 공은 상자가 닿으면 앞으로 밀리고, 상자 경로에서 옆으로 옮기면 움직이지 않는다. 프레임별 상자 이동량을 3D 좌표로 기록하고 공과 상자의 앞뒤 관계를 색이 있는 원으로 표현하면 이번 데모가 완성된다.
 
-## 촬영과 장면 설정
+## 바로 사용할 입력
 
-박찬우가 같은 클립과 장면 설정을 팀에 전달한다. 3~5초의 일정 FPS 영상, 초점과 줌이 고정된 카메라, 질감 있는 정적 배경을 사용한다. 탁자 위에는 기준 마커를 고정하고, 움직이는 상자 윗면에는 다른 ID의 마커를 붙인다. 고정 마커가 여러 시점에 보이도록 카메라도 짧게 병진시킨다. 마커 한 변과 상자의 세 변을 실측한다. 인쇄물은 촬영 영상에서 코너 네 개를 읽을 수 있는 크기로 준비한다.
+[예제 폴더](../examples/contract/README.md)에는 MJPEG 영상, 같은 시점의 무손실 RGB·마스크, COLMAP 텍스트 카메라, 참조 자세와 가림 확인용 공 위치가 들어 있다. [장면 설정](scene.example.json)의 고정 카메라와 상자 크기·공 시작 위치를 사용한다. COLMAP 파일은 알려진 합성 카메라를 기록한 예시다. 새 촬영·캘리브레이션·SfM·6자유도 추정·범용 물리 엔진은 후속 확장으로 둔다.
 
-[장면 설정 예시](scene.example.json)는 예제 카메라·상자와 같은 좌표계를 사용하는 JSON이다. 실촬영 값으로 바꿀 항목은 다음과 같다.
+## 네 개의 모듈
 
-- `width`, `height`, `K`, `distortion`은 같은 해상도에서 보정한 카메라 값이다. 왜곡 계수 순서는 OpenCV의 k1, k2, p1, p2, k3이다. 분할 단계에서 동일 K를 출력 내부 파라미터로 사용하고 자르거나 리사이즈하지 않는다. 이후 모든 좌표는 보정된 핀홀 프레임의 픽셀이다.
-- `camera_mode`는 실촬영 데모에서 `colmap`, `T_camera_from_world_fixed`는 `null`이다. 명시적으로 보정한 고정 카메라 대조에서만 예시처럼 `fixed`와 실측 행렬을 쓴다.
-- `world_marker.corners_world_m`는 검출기가 반환하는 마커 고유 좌상·우상·우하·좌하 순서의 탁자 좌표다. 객체 마커도 같은 코너 순서와 실측 변 길이를 사용한다. 상자 중심이 객체 원점이고 `T_object_from_marker`는 장착된 마커의 점을 상자 좌표로 옮긴다.
-- `box_size_m`는 객체 축의 전체 길이 [x, y, z]다. `ball`과 `gravity_mps2`는 같은 월드에서 가상 공의 반지름·질량·속도·초기 위치와 중력을 정한다. 예시의 마커 필드는 실촬영 설정 형식을 보여준다. 합성 예제 PNG에는 마커가 없으며 공의 수기 궤적은 가림 검증용이다.
+실행기가 아래 인터페이스로 각 모듈을 호출한다. 실행 기준은 저장소 루트이고 RUN은 이번 실행 전용 디렉터리다. 생성하는 JSON은 참조 파일과 필드·단위·배열 순서를 맞춘다.
 
-## 단계별 실행 인터페이스
+| 단계 | 모듈과 입력 | RUN에 쓰는 결과 | 개인 완료 기준 |
+| --- | --- | --- | --- |
+| 분할 | `src.segment.extract --video VIDEO --bbox X Y W H --scene SCENE --run RUN` | `frames/`, `masks/`, `sequence.json` | 지정한 물체를 따르는 이진 마스크 4장, 각 프레임의 참조 마스크 대비 IoU ≥ 0.75 |
+| 위치 | `src.pose.estimate --run RUN --scene SCENE` | `motion.json` | COLMAP 텍스트를 읽고 마스크에서 계산한 x가 순서대로 증가, 참조 x와 오차 ≤ 0.05 m |
+| 충돌 | `src.physics.simulate --run RUN --scene SCENE` | `simulation.json` | 기본 공은 상자에 닿아 +X로 이동, 공을 y=0.7 m로 옮긴 대조에서는 무접촉·수평 위치 유지 |
+| 합성 | `src.composite.render --run RUN --scene SCENE` | `rendered/000000.png` 등 4장, `composite.avi`, `preview.png` | 참조 궤적에서 지정 픽셀이 앞·뒤·앞·뒤 순서로 보임. 영상은 입력과 같은 160×120, 10fps, 4프레임 |
 
-저장소 루트에서 실행할 **구현 목표 명령**이다. RUN은 한 영상의 출력 폴더이고 SCENE은 해당 영상의 보정·실측 JSON이다. bbox의 네 값은 첫 보정 프레임에서 측정한 x, y, 폭, 높이다. 실촬영 영상의 해상도와 선택 좌표에 맞게 바꾼다.
+모듈 직접 호출은 `python -m 모듈명` 형식이다. 일반 작업에서는 [README의 개인 검증 명령](../README.md)을 사용한다. 실행기는 앞 단계의 참조 입력을 새 작업 폴더에 마련해 주고, 통합 모드에서는 입력 영상부터 네 모듈을 순서대로 호출한다. 합성 단독 검사의 가림용 공 궤적과 통합 시 실제 충돌 계산 결과는 서로 다른 장면을 검증한다.
 
-```sh
-python -m src.segment.extract --video clip.mp4 --scene scene.json --bbox 40 20 60 70 --run runs/demo
-python -m src.pose.estimate --run runs/demo --scene scene.json
-python -m src.physics.simulate --run runs/demo --scene scene.json
-python -m src.composite.render --run runs/demo --scene scene.json
-```
+## 데이터 약속
 
-| 담당 | 읽는 입력 | RUN에 쓰는 결과 |
-| --- | --- | --- |
-| 김지현 | 영상·장면 설정·사각형 | 보정된 RGB 프레임, 0/255 마스크, `sequence.json` |
-| 윤재상 | 프레임·마스크·실측 마커·내부 파라미터 | `motion.json`, 카메라 등록·객체 포즈 검증 기록 |
-| 김병규 | `sequence.json`, `motion.json`, 공 초기 조건 | `simulation.json`과 접촉/비접촉 비교 |
-| 박찬우 | 앞 단계 JSON 3개, RGB·마스크 | `composite.mp4`, 실제 데모와 재현 안내 |
+- 세 JSON의 `frames`는 같은 순서의 정수 `frame_id` 0~3을 쓴다. `sequence.json`에는 크기·FPS·프레임 수를 두고, 각 행에 `t_s, image, mask, mask_valid`를 쓴다. 파일 경로는 RUN 기준 상대 경로다. 마스크 PNG는 단일 채널 8비트이고 객체=255, 배경=0이다.
+- `motion.json` 최상위에 `K, box_size_m`, 각 행에 `T_camera_from_world, T_world_from_object, camera_valid, object_valid, camera_source, object_source`를 둔다. 4×4 행렬은 행 단위 중첩 배열이며 열벡터에 곱한다. 우수 월드의 z=0이 탁자, 길이는 m다. 객체 원점은 상자 중심이다. y=0, z=상자 높이/2, 회전은 항등으로 고정하고 마스크에서 x만 추정한다. 데이터의 출처는 각각 `colmap_text_synthetic`, `mask_plane_x`로 기록한다.
+- `scene.colmap_dir`는 저장소 루트 기준의 텍스트 모델 경로다. 이미지 이름으로 프레임을 연결한다. COLMAP 카메라는 월드→카메라 변환이며 카메라에서 +Z가 전방이다. 내부 파라미터의 주점에서 각각 0.5픽셀을 빼면 예제의 OpenCV 픽셀 중심 기준이 된다. [COLMAP 파일 규격](https://colmap.github.io/format.html) · [픽셀 좌표 규약](https://colmap.github.io/database.html)
+- `simulation.json`은 `ball_radius_m`와 각 행의 `ball_center_world_m, valid, contact`를 기록한다. contact는 해당 구간의 상자–공 접촉이다. 공의 초기 위치와 반지름은 장면 설정을 사용한다. 충돌은 탁자 평면에서 상자의 앞면과 공의 간격으로 계산한다.
+- 합성은 공을 투영한 원을 그리고 마스크 내부에서 공과 상자 중심의 카메라 깊이를 비교한다. 무효 프레임은 원본을 내보내 영상 길이를 맞춘다. 미리보기는 네 장을 2×2로 배치한 320×240 PNG다.
 
-## 공통 파일과 좌표
-
-실제로 읽을 수 있는 [4프레임 예제](../examples/contract/README.md)를 사용한다. 누락된 측정 때문에 프레임을 삭제하거나 번호를 다시 붙이면 합성 시점이 밀린다. 세 파일 모두 같은 순서의 정수 `frame_id`를 가진다.
-
-| 파일 | 최상위 필드 | 프레임별 필드와 의미 |
-| --- | --- | --- |
-| `sequence.json` | `width, height, fps, frame_count, frames` | `frame_id`는 0부터, `t_s = frame_id / fps`. `image, mask`는 RUN 기준 상대 경로. `mask_valid=false`면 같은 크기의 검정 마스크를 남긴다. |
-| `motion.json` | `K, box_size_m, frames` | `frame_id, T_camera_from_world, T_world_from_object, camera_valid, object_valid, camera_source, object_source`. 얻지 못한 변환은 null, 유효성은 false, 출처에는 실패 이유를 쓴다. |
-| `simulation.json` | `ball_radius_m, frames` | `frame_id, ball_center_world_m, valid, contact`. contact는 직전 영상 시각부터 현재 시각 사이의 상자–공 접촉이다. 첫 프레임은 초기 접촉 상태다. 판단 불가 구간에는 valid=false, contact=null을 쓴다. |
-
-- `frames/000000.png`는 RGB, `masks/000000.png`는 같은 크기의 단일 채널 8비트 PNG다. 객체가 255, 배경이 0이다. 움직이는 객체를 제외하려면 COLMAP에 반전한 마스크를 준다. 미검출 프레임은 배경 전용으로 오인하지 않게 복원에서 제외한다. [COLMAP 마스킹](https://colmap.github.io/faq.html#mask-image-regions)
-- 월드는 탁자 면 z=0, +Z 위, 길이 m, 시간 s다. 카메라 축은 오른쪽·아래·전방이 +X·+Y·+Z다. `T_A_from_B`는 행 단위로 저장한 4×4 행렬이며 B 좌표의 열벡터에 왼쪽에서 곱한다. 픽셀 원점은 좌상단 픽셀 중심이다. COLMAP에 내부 파라미터를 넣을 때는 주점에 각각 0.5px를 더하고, 우리 파일에는 OpenCV 픽셀 기준 K를 저장한다. [COLMAP 좌표 규약](https://colmap.github.io/database.html) · [카메라 외부 보정값](https://colmap.github.io/format.html#images-txt)
-- COLMAP의 임의 축척은 고정 마커의 실측 3D 코너로 맞춘다. 움직이는 마커의 PnP 결과와 장착 변환을 결합해 상자 포즈를 구한다. 마커가 가려지거나 카메라가 등록되지 않으면 해당 변환의 유효성을 낮춘다. 무효 프레임은 최종 출력에서 원본 RGB를 사용해 영상 길이를 맞춘다. [OpenCV PnP](https://docs.opencv.org/4.x/d5/d1f/calib3d_solvePnP.html)
-
-## 인수 검증
-
-각 담당자는 예제로 먼저 단위 검증을 하고 자기 브랜치로 PR을 낸다. 인터페이스를 바꾸면 생산자와 소비자 카드, 예제도 함께 갱신한다. 박찬우가 실촬영에서 네 단계를 연결하고 아래 결과를 README와 데모에 기록한다.
-
-1. 첫·중간·끝 프레임의 선택 마스크와 카메라에 다시 투영한 상자 모서리를 겹쳐 확인한다. COLMAP 등록 프레임 비율, 유효 객체 포즈 비율과 재투영 오차를 기록한다.
-2. 같은 촬영·상자 궤적에서 공의 시작 위치만 바꾼 두 번의 결과를 비교한다. 밀기에서는 접촉 직후 공이 움직이고, 비껴가기에서는 접촉이 발생하지 않아야 한다.
-3. 구가 상자 앞인 픽셀과 뒤인 픽셀을 골라 각각 구 색과 원본 상자 색이 남는지 확인한다. MP4를 다시 열어 입력의 FPS·크기·프레임 수가 유지되는지 검사한다.
-4. 실측·추정·합성 예제 중 어떤 데이터를 썼는지 결과별로 기록한다. 개인별 커밋과 PR은 [팀 매뉴얼](workflow.md), 최종 제출 형식과 마감은 [제출 안내](submission.md)를 따른다.
+개인 PR의 합격 기준은 자기 카드의 기본 예제를 끝까지 실행한 결과다. 네 모듈이 병합되면 같은 명령 집합으로 통합 AVI와 미리보기를 만든다. [팀 Git 절차](workflow.md) · [제출 형식·마감](submission.md)

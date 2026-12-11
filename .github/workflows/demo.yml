@@ -1,0 +1,57 @@
+name: Four-frame demo
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements-demo.txt
+      - run: python -m pip install -r requirements-demo.txt
+      - name: Verify available modules
+        id: verify
+        shell: python
+        env:
+          MEMBER_BRANCH: ${{ github.head_ref }}
+        run: |
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+
+          stages = {"segment": "src/segment/extract.py", "pose": "src/pose/estimate.py",
+                    "physics": "src/physics/simulate.py", "composite": "src/composite/render.py"}
+          present = [stage for stage, file in stages.items() if Path(file).is_file()]
+          for member in json.loads(Path("team.json").read_text(encoding="utf-8"))["members"]:
+              task = member["task"]
+              exists = Path(task["output"]).is_file()
+              print(f"#{task['issue']} {member['name']}: {'checking' if exists else 'pending'}", flush=True)
+              if task["branch"] == os.environ.get("MEMBER_BRANCH") and not exists:
+                  sys.exit(f"Missing assigned module: {task['output']}")
+          if len(present) == len(stages):
+              present.append("all")
+          for stage in present:
+              subprocess.run([sys.executable, "tools/demo.py", stage, "--out", f"runs/{stage}"], check=True)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"integrated={'true' if 'all' in present else 'false'}", file=output)
+      - name: Publish integrated demo
+        if: steps.verify.outputs.integrated == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: box-and-ball
+          if-no-files-found: error
+          path: |
+            runs/all/composite.avi
+            runs/all/preview.png
