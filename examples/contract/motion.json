@@ -1,0 +1,262 @@
+{
+  "K": [
+    [
+      160,
+      0,
+      80
+    ],
+    [
+      0,
+      160,
+      60
+    ],
+    [
+      0,
+      0,
+      1
+    ]
+  ],
+  "box_size_m": [
+    0.48,
+    0.28,
+    0.64
+  ],
+  "frames": [
+    {
+      "frame_id": 0,
+      "camera_valid": true,
+      "object_valid": true,
+      "T_camera_from_world": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          -0.8,
+          -0.6,
+          0
+        ],
+        [
+          0,
+          0.6,
+          -0.8,
+          2.5
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "T_world_from_object": [
+        [
+          1,
+          0,
+          0,
+          -0.15
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0.32
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "camera_source": "synthetic",
+      "object_source": "synthetic"
+    },
+    {
+      "frame_id": 1,
+      "camera_valid": true,
+      "object_valid": true,
+      "T_camera_from_world": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          -0.8,
+          -0.6,
+          0
+        ],
+        [
+          0,
+          0.6,
+          -0.8,
+          2.5
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "T_world_from_object": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0.32
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "camera_source": "synthetic",
+      "object_source": "synthetic"
+    },
+    {
+      "frame_id": 2,
+      "camera_valid": true,
+      "object_valid": true,
+      "T_camera_from_world": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          -0.8,
+          -0.6,
+          0
+        ],
+        [
+          0,
+          0.6,
+          -0.8,
+          2.5
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "T_world_from_object": [
+        [
+          1,
+          0,
+          0,
+          0.15
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0.32
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "camera_source": "synthetic",
+      "object_source": "synthetic"
+    },
+    {
+      "frame_id": 3,
+      "camera_valid": true,
+      "object_valid": true,
+      "T_camera_from_world": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          -0.8,
+          -0.6,
+          0
+        ],
+        [
+          0,
+          0.6,
+          -0.8,
+          2.5
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "T_world_from_object": [
+        [
+          1,
+          0,
+          0,
+          0.3
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0.32
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "camera_source": "synthetic",
+      "object_source": "synthetic"
+    }
+  ]
+}
