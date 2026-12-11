@@ -3,11 +3,9 @@
   "height": 120,
   "K": [[160, 0, 80], [0, 160, 60], [0, 0, 1]],
   "distortion": [0, 0, 0, 0, 0],
-  "camera_mode": "fixed",
+  "colmap_dir": "examples/contract/colmap",
+  "camera_mode": "colmap_text_synthetic",
   "T_camera_from_world_fixed": [[1, 0, 0, 0], [0, -0.8, -0.6, 0], [0, 0.6, -0.8, 2.5], [0, 0, 0, 1]],
-  "aruco_dictionary": "DICT_4X4_50",
-  "world_marker": {"id": 0, "corners_world_m": [[-0.35, 0.25, 0], [-0.25, 0.25, 0], [-0.25, 0.15, 0], [-0.35, 0.15, 0]]},
-  "object_marker": {"id": 1, "side_m": 0.1, "T_object_from_marker": [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0.32], [0, 0, 0, 1]]},
   "box_size_m": [0.48, 0.28, 0.64],
   "ball": {"radius_m": 0.04, "mass_kg": 0.05, "initial_center_world_m": [0.27, 0, 0.04], "initial_velocity_mps": [0, 0, 0]},
   "gravity_mps2": [0, 0, -9.81]
