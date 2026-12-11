@@ -19,7 +19,7 @@
     {
       "name": "윤재상",
       "github_login": null,
-      "role": "COLMAP 텍스트 카메라·가로 위치",
+      "role": "COLMAP 카메라·상자 위치·공 충돌 계산",
       "task": {
         "issue": 2,
         "card": "docs/tasks/jaesang.md",
@@ -39,19 +39,7 @@
         "output": "src/composite/render.py",
         "check": "python tools/demo.py composite --out runs/composite"
       }
-    },
-    {
-      "name": "김병규",
-      "github_login": null,
-      "role": "상자와 공의 평면 충돌",
-      "task": {
-        "issue": 3,
-        "card": "docs/tasks/byeonggyu.md",
-        "branch": "task/byeonggyu-rigid-physics",
-        "output": "src/physics/simulate.py",
-        "check": "python tools/demo.py physics --out runs/physics"
-      }
     }
   ],
-  "version": "v0.3.0"
+  "version": "v0.4.0"
 }

@@ -32,7 +32,7 @@ jobs:
           import sys
 
           stages = {"segment": "src/segment/extract.py", "pose": "src/pose/estimate.py",
-                    "physics": "src/physics/simulate.py", "composite": "src/composite/render.py"}
+                    "composite": "src/composite/render.py"}
           present = [stage for stage, file in stages.items() if Path(file).is_file()]
           for member in json.loads(Path("team.json").read_text(encoding="utf-8"))["members"]:
               task = member["task"]

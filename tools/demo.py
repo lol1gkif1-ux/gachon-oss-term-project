@@ -17,13 +17,11 @@ SCENE = ROOT / "docs/scene.example.json"
 MODULES = {
     "segment": "src.segment.extract",
     "pose": "src.pose.estimate",
-    "physics": "src.physics.simulate",
     "composite": "src.composite.render",
 }
 INPUTS = {
     "segment": (),
     "pose": ("sequence.json", "frames", "masks"),
-    "physics": ("sequence.json", "motion.json"),
     "composite": ("sequence.json", "frames", "masks", "motion.json", "simulation.json"),
 }
 
@@ -50,9 +48,9 @@ def rows(document):
     return frames
 
 
-def seed(stage, out):
+def copy_inputs(stage, source, out):
     for entry in INPUTS[stage]:
-        src = FIXTURE / entry
+        src = source / entry
         if src.is_dir():
             shutil.copytree(src, out / entry)
         else:
@@ -109,9 +107,10 @@ def check_pose(out):
         check(np.allclose(pose[1:], target_pose[1:], atol=1e-5) and
               np.allclose(pose[0, :3], target_pose[0, :3], atol=1e-5), f"Frame {num} box axes/height")
         previous_x = x
+    check_ball_response(out)
 
 
-def check_physics(out):
+def check_ball_response(out):
     scene = load(SCENE)
     expected_start = list(scene["ball"]["initial_center_world_m"])
     hit = load(out / "simulation.json")
@@ -125,12 +124,11 @@ def check_physics(out):
 
     miss = out / "miss"
     miss.mkdir()
-    for name in INPUTS["physics"]:
-        shutil.copyfile(out / name, miss / name)
+    copy_inputs("pose", out, miss)
     scene["ball"]["initial_center_world_m"][1] = 0.7
     miss_scene = miss / "scene.json"
     miss_scene.write_text(json.dumps(scene), encoding="utf-8")
-    run_module("physics", miss, miss_scene)
+    run_module("pose", miss, miss_scene)
     for row in rows(load(miss / "simulation.json")):
         check(row["valid"] and row["contact"] is False and
               np.allclose(row["ball_center_world_m"][:2], [expected_start[0], 0.7], atol=1e-5),
@@ -171,8 +169,8 @@ def main():
     check(not any(out.iterdir()), f"Choose a new or empty output directory: {out}")
     integrated = args.stage == "all"
     if not integrated:
-        seed(args.stage, out)
-    validators = {"segment": check_segment, "pose": check_pose, "physics": check_physics}
+        copy_inputs(args.stage, FIXTURE, out)
+    validators = {"segment": check_segment, "pose": check_pose}
     for stage in MODULES if integrated else [args.stage]:
         run_module(stage, out)
         if stage == "composite":
