@@ -14,4 +14,4 @@
 python tools/demo.py composite --out runs/composite
 ```
 
-개인 검사에서 생성한 미리보기를 `docs/demo-preview.png`로 복사하고, 루트 README의 #4 표시 자리에 '예제 궤적의 앞뒤 가림' 이미지로 삽입한다. 담당 모듈과 미리보기를 본인 계정으로 커밋·푸시하고 PR에 검사 결과와 `Closes #4`를 적는다. 세 모듈이 모이면 CI가 윤재상의 모듈에서 생성한 공 궤적으로 통합 데모를 만든다.
+개인 검사에서 생성한 미리보기를 `docs/demo-preview.png`로 복사하고, 루트 README의 #4 표시 자리에 '예제 궤적의 앞뒤 가림' 이미지로 삽입한다. 에이전트가 `python tools/publish.py 박찬우`를 실행해 개인 검증, 모듈·미리보기·README의 본인 커밋, 담당 브랜치 푸시, #4에 연결된 PR 게시를 마친다. CI 통과와 PR 링크를 조원에게 알린다. 세 모듈이 모이면 CI가 윤재상의 모듈에서 생성한 공 궤적으로 통합 데모를 만든다.
