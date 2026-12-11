@@ -1,0 +1,45 @@
+{
+  "ball_radius_m": 0.04,
+  "frames": [
+    {
+      "frame_id": 0,
+      "valid": true,
+      "ball_center_world_m": [
+        -0.129,
+        -0.21,
+        0.5552
+      ],
+      "contact": false
+    },
+    {
+      "frame_id": 1,
+      "valid": true,
+      "ball_center_world_m": [
+        0,
+        0.21,
+        0.0848
+      ],
+      "contact": false
+    },
+    {
+      "frame_id": 2,
+      "valid": true,
+      "ball_center_world_m": [
+        0.129,
+        -0.21,
+        0.5552
+      ],
+      "contact": false
+    },
+    {
+      "frame_id": 3,
+      "valid": true,
+      "ball_center_world_m": [
+        0.342,
+        0.21,
+        0.0848
+      ],
+      "contact": false
+    }
+  ]
+}

@@ -2,50 +2,50 @@
   "repository": "https://github.com/lol1gkif1-ux/gachon-oss-term-project",
   "default_branch": "main",
   "leader": null,
-  "topic": null,
+  "topic": "단일 영상의 지정 객체를 분할하고 카메라와 강체 포즈를 복원해 가상 3D 오브젝트의 물리 반응을 원본 장면에 합성",
   "members": [
     {
       "name": "김지현",
       "github_login": null,
-      "role": "핵심 로직·패키지 후보",
+      "role": "영상 입력·객체 선택·세그멘테이션",
       "task": {
         "issue": 1,
         "card": "docs/tasks/jihyun.md",
-        "branch": "task/jihyun-core-plan",
-        "output": "docs/design/core.md"
+        "branch": "task/jihyun-video-masks",
+        "output": "src/segment/extract.py"
       }
     },
     {
       "name": "윤재상",
       "github_login": null,
-      "role": "실행 흐름·데모",
+      "role": "COLMAP 카메라 복원·강체 포즈 추정",
       "task": {
         "issue": 2,
         "card": "docs/tasks/jaesang.md",
-        "branch": "task/jaesang-interface-plan",
-        "output": "docs/design/interface.md"
+        "branch": "task/jaesang-colmap-pose",
+        "output": "src/pose/estimate.py"
       }
     },
     {
       "name": "박찬우",
       "github_login": null,
-      "role": "제품 범위·통합 계획",
+      "role": "3D 렌더·깊이 합성·통합 데모",
       "task": {
         "issue": 4,
         "card": "docs/tasks/chanu.md",
-        "branch": "task/chanu-scope-plan",
-        "output": "docs/product/scope.md"
+        "branch": "task/chanu-composite-demo",
+        "output": "src/composite/render.py"
       }
     },
     {
       "name": "김병규",
       "github_login": null,
-      "role": "품질 검증·제출 증빙",
+      "role": "충돌체 애니메이션·강체 물리",
       "task": {
         "issue": 3,
         "card": "docs/tasks/byeonggyu.md",
-        "branch": "task/byeonggyu-qa-plan",
-        "output": "docs/qa/acceptance.md"
+        "branch": "task/byeonggyu-rigid-physics",
+        "output": "src/physics/simulate.py"
       }
     }
   ]

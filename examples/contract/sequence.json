@@ -1,0 +1,36 @@
+{
+  "width": 160,
+  "height": 120,
+  "fps": 10,
+  "frame_count": 4,
+  "frames": [
+    {
+      "frame_id": 0,
+      "t_s": 0,
+      "image": "frames/000000.png",
+      "mask": "masks/000000.png",
+      "mask_valid": true
+    },
+    {
+      "frame_id": 1,
+      "t_s": 0.1,
+      "image": "frames/000001.png",
+      "mask": "masks/000001.png",
+      "mask_valid": true
+    },
+    {
+      "frame_id": 2,
+      "t_s": 0.2,
+      "image": "frames/000002.png",
+      "mask": "masks/000002.png",
+      "mask_valid": true
+    },
+    {
+      "frame_id": 3,
+      "t_s": 0.3,
+      "image": "frames/000003.png",
+      "mask": "masks/000003.png",
+      "mask_valid": true
+    }
+  ]
+}
