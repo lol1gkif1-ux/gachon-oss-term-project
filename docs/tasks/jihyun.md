@@ -13,4 +13,4 @@
 python tools/demo.py segment --out runs/segment
 ```
 
-출력 폴더는 새 경로 또는 빈 폴더를 사용한다. 담당 모듈을 본인 계정으로 커밋·푸시하고 `main` 대상 PR에 검사 결과와 `Closes #1`을 적는다.
+출력 폴더는 새 경로 또는 빈 폴더를 사용한다. 구현 후 에이전트가 `python tools/publish.py 김지현`을 실행해 개인 검증, 본인 커밋, 담당 브랜치 푸시, #1에 연결된 PR 게시를 마친다. CI 통과를 확인하고 PR 링크를 조원에게 전달한다.

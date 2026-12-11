@@ -16,4 +16,4 @@
 python tools/demo.py pose --out runs/pose
 ```
 
-담당 모듈을 본인 계정으로 커밋·푸시하고 `main` 대상 PR 하나에 위치 오차, 접촉·비접촉 결과와 `Closes #2`를 적는다.
+구현 후 에이전트가 `python tools/publish.py 윤재상`을 실행해 개인 검증, 본인 커밋, 담당 브랜치 푸시, #2에 연결된 PR 게시를 마친다. CI 통과를 확인하고 위치 추정·접촉·비접촉 검사 결과와 PR 링크를 조원에게 전달한다.

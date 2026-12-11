@@ -2,7 +2,14 @@
 
 ## 저장소 접근
 
-저장소 소유자가 확인된 GitHub 아이디를 협업자로 초대한다. 조원은 본인 계정으로 수락하고, 에이전트에 같은 계정의 저장소 접근을 연결한다. 에이전트가 읽기 전용인 경우 로컬 Git 및 GitHub CLI 등 권한 있는 작업 환경에서 이어 간다.
+저장소 소유자가 이름별로 확인한 GitHub 아이디를 쓰기 권한이 있는 협업자로 초대하고 [team.json](../team.json)의 `github_login`에 기록한다. 조원은 본인 계정으로 초대를 수락하고 에이전트가 실행될 환경에서 같은 계정으로 GitHub CLI에 한 번 로그인한다. [GitHub 협업자 초대](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/inviting-collaborators-to-a-personal-repository)
+
+```sh
+gh auth login
+gh auth status
+```
+
+협업자(Collaborator)가 되면 담당 브랜치에 쓸 수 있다. 기여자(Contributor) 목록에는 본인 계정에 연결된 작성자 이메일로 만든 실제 변경 커밋이 기본 브랜치 `main`에 병합된 뒤 반영된다. 게시 명령은 로그인된 GitHub 계정의 `noreply` 주소를 작성자 이메일로 사용한다. [저장소 기여자](https://github.com/lol1gkif1-ux/gachon-oss-term-project/graphs/contributors) · [GitHub 기여자 집계 기준](https://docs.github.com/en/repositories/viewing-activity-and-data-for-your-repository/viewing-a-projects-contributors)
 
 ```sh
 git clone https://github.com/lol1gkif1-ux/gachon-oss-term-project.git
@@ -10,11 +17,7 @@ cd gachon-oss-term-project
 git remote -v
 git status --short --branch
 git fetch origin
-git config --get user.name
-git config --get user.email
 ```
-
-작성자 이메일은 GitHub에 등록한 본인 이메일 또는 계정 설정에 표시된 본인 `noreply` 주소를 사용한다. 비어 있거나 다른 계정이면 본인 값으로 로컬 저장소에 설정한 뒤 커밋한다. 팀원별 GitHub 아이디는 확인 후 [team.json](../team.json)에 기록한다.
 
 ## 브랜치에서 PR까지
 
@@ -33,19 +36,17 @@ git config --get user.email
    git switch --no-track -c task/jaesang-colmap-pose origin/main
    ```
 
-3. 카드에 적힌 작업을 하고 카드별 검증을 실행한다. 담당 파일만 스테이징하고 검토한 뒤 본인 계정으로 커밋·푸시한다.
+   이전 버전에서 만든 브랜치라면 로컬 작업을 보존한 뒤 최신 `origin/main`을 병합해 게시 도구와 팀원 등록표를 가져온다.
+
+3. 카드에 적힌 기능을 구현하고 변경 범위를 확인한다. 에이전트가 같은 세션에서 아래 게시 명령을 실행한다. 이름은 요청에 들어온 조원 이름을 사용한다. 게시 명령이 개인 검증을 통과하면 담당 경로의 변경을 본인 커밋으로 만들고 지정 브랜치에 푸시한다. 이어서 `Closes #2`와 검증 정보를 담은 PR을 생성하거나 같은 브랜치의 열린 PR을 사용한다.
 
    ```sh
-   python tools/demo.py pose --out runs/pose-check
-   git add -- src/pose
-   git diff --cached --check
-   git diff --cached
-   git commit -m "feat: estimate box motion and resolve contact with the virtual ball"
-   git log -1 --format="%h %an <%ae>"
-   git push -u origin HEAD
+   python tools/publish.py 윤재상
    ```
 
-4. GitHub에서 `main` 대상 PR을 열고 검증 결과를 적는다. 완료된 작업에는 `Closes #2`처럼 이슈를 연결한다. 이미 열린 PR이 있으면 추가 커밋이 같은 PR에 반영된다. 팀원의 기여는 GitHub 커밋 화면에서 해당 GitHub 아이디에 연결되는지 확인한다.
+4. 에이전트는 게시된 PR의 Checks 탭 또는 `gh pr checks --watch`로 CI 결과를 확인한다. 실패하면 담당 코드를 수정하고 같은 명령을 다시 실행한다. 푸시 후 PR 생성만 실패한 경우에도 같은 브랜치에서 재시도한다. 조원에게 PR 링크·커밋 SHA·검증 결과를 전달한다.
+
+에이전트 환경에 GitHub CLI가 없고 본인 GitHub 계정의 쓰기 커넥터가 있는 경우에도 같은 흐름을 따른다. 개인 검증을 실행하고 `task.publish_paths`의 변경을 검토한 뒤 본인 커밋을 담당 브랜치에 올린다. `main` 대상 PR에 실제 검증 결과와 이슈 번호를 연결하고 CI를 확인한다. 초대 수락이나 인증이 필요한 경우에는 작업을 로컬에 보존하고 사용자에게 필요한 조치를 알린다.
 
 ## 통합과 버전
 

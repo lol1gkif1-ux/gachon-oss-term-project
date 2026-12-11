@@ -13,19 +13,21 @@
         "card": "docs/tasks/jihyun.md",
         "branch": "task/jihyun-video-masks",
         "output": "src/segment/extract.py",
-        "check": "python tools/demo.py segment --out runs/segment"
+        "check": "python tools/demo.py segment --out runs/segment",
+        "publish_paths": ["src/segment/", "tests/segment/"]
       }
     },
     {
       "name": "윤재상",
-      "github_login": null,
+      "github_login": "Ai-pre",
       "role": "COLMAP 카메라·상자 위치·공 충돌 계산",
       "task": {
         "issue": 2,
         "card": "docs/tasks/jaesang.md",
         "branch": "task/jaesang-colmap-pose",
         "output": "src/pose/estimate.py",
-        "check": "python tools/demo.py pose --out runs/pose"
+        "check": "python tools/demo.py pose --out runs/pose",
+        "publish_paths": ["src/pose/", "tests/pose/"]
       }
     },
     {
@@ -37,9 +39,11 @@
         "card": "docs/tasks/chanu.md",
         "branch": "task/chanu-composite-demo",
         "output": "src/composite/render.py",
-        "check": "python tools/demo.py composite --out runs/composite"
+        "check": "python tools/demo.py composite --out runs/composite",
+        "publish_paths": ["src/composite/", "tests/composite/", "README.md", "docs/demo-preview.png"]
       }
     }
   ],
-  "version": "v0.4.0"
+  "version": "v0.5.0",
+  "submission_deadline": "2026-12-13T23:59:00+09:00"
 }
