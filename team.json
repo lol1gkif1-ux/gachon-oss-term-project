@@ -6,7 +6,7 @@
   "members": [
     {
       "name": "김지현",
-      "github_login": null,
+      "github_login": "jihyunkim0129",
       "role": "단색 객체 분할",
       "task": {
         "issue": 1,
@@ -44,6 +44,6 @@
       }
     }
   ],
-  "version": "v0.5.0",
+  "version": "v0.5.1",
   "submission_deadline": "2026-12-13T23:59:00+09:00"
 }
