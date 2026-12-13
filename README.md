@@ -29,9 +29,11 @@ https://github.com/lol1gkif1-ux/gachon-oss-term-project
 python tools/demo.py all --out runs/team
 ```
 
-개별 합성에서 앞뒤 가림을 검사한 이미지와, 세 모듈을 연결해 만든 충돌 데모의 실행 기록을 확인할 수 있습니다. [예제의 가림 기준](examples/contract/README.md) · [통합 데모 실행 기록](https://github.com/lol1gkif1-ux/gachon-oss-term-project/actions/workflows/demo.yml)
+## 예제 궤적의 앞뒤 가림
 
-<!-- #4: 이 위치에 개인 합성 검증에서 만든 docs/demo-preview.png를 '예제 궤적의 앞뒤 가림'으로 표시 -->
+![예제 궤적의 앞뒤 가림](docs/demo-preview.png)
+
+위쪽 두 장부터 왼쪽에서 오른쪽으로 읽습니다. 미리 정한 궤적을 따라 청록색 공이 상자 앞에 있는 1·3번째 장면에서는 공이 보이고, 뒤로 이동한 2·4번째 장면에서는 상자에 가려집니다. 세 모듈을 연결하면 위치 모듈이 계산한 충돌 궤적을 같은 방식으로 그립니다. [예제의 가림 기준](examples/contract/README.md) · [통합 데모 실행 기록](https://github.com/lol1gkif1-ux/gachon-oss-term-project/actions/workflows/demo.yml)
 
 **카메라 데이터의 출처**는 예제 장면의 알려진 고정 자세입니다. 이를 COLMAP 파일 형식으로 저장해 읽으며, 실영상에서 COLMAP을 돌려 복원하는 것은 확장 목표입니다. 팀은 실제 촬영·모델 학습·마커 교정 없이 공통 입력으로 제출용 데모를 완성합니다. [입출력과 알고리즘](docs/pipeline.md) · [COLMAP 파일 형식](https://colmap.github.io/format.html)
 
