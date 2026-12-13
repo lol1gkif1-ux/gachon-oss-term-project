@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/lol1gkif1-ux/gachon-oss-term-project",
   "default_branch": "main",
-  "leader": null,
+  "leader": "윤재상",
   "topic": "단일 영상의 지정 객체를 분할하고 카메라와 강체 포즈를 복원해 가상 3D 오브젝트의 물리 반응을 원본 장면에 합성",
   "members": [
     {
@@ -32,7 +32,7 @@
     },
     {
       "name": "박찬우",
-      "github_login": null,
+      "github_login": "lol1gkif1-ux",
       "role": "원근 투영·가림 합성",
       "task": {
         "issue": 4,
@@ -44,6 +44,6 @@
       }
     }
   ],
-  "version": "v0.5.1",
+  "version": "v0.5.2",
   "submission_deadline": "2026-12-13T23:59:00+09:00"
 }

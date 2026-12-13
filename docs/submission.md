@@ -29,5 +29,5 @@
 ```text
 GitHub: https://github.com/lol1gkif1-ux/gachon-oss-term-project
 팀원: 김지현, 윤재상, 박찬우
-조장: [확정된 이름]
+조장: 윤재상
 ```
